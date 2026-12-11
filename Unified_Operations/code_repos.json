@@ -1,0 +1,10 @@
+{
+  "_note": "Which source repository belongs to which application (the 'application' field of the Splunk logs). Read only. MOCK repository for the POC demo. The token is NOT here: set $env:GITHUB_TOKEN.",
+  "Inventory-Orchestration": {
+    "repo": "Shivendra895/io-order-processing-service",
+    "branch": "main",
+    "source_roots": ["src/main/java"],
+    "config_files": ["config/application.properties"],
+    "package_prefix": "com.io."
+  }
+}

@@ -1,0 +1,10 @@
+# Approved external documentation for the AI assistant (RAG).
+# One URL per line. Only official vendor documentation. Lines starting with # are ignored.
+# After editing: python external_knowledge.py   (then restart the dashboard)
+# Ansible Automation Platform - job templates (ATM100 "Unable to find the JOB template" errors)
+https://docs.ansible.com/automation-controller/4.3/html/userguide/job_templates.html
+# AppDynamics - health rule conditions and dynamic baselines (AppD alerts)
+https://help.splunk.com/en/appdynamics-saas/get-started/26.3.0/alert-and-respond/health-rules/health-rule-conditions
+https://help.splunk.com/en/appdynamics-saas/application-performance-monitoring/25.4.0/business-transactions/monitor-the-business-transaction-performance/dynamic-baselines
+# VMware Aria Automation (vRA) - deployment failure during Ansible playbook execution (VRAA100-type failures)
+https://knowledge.broadcom.com/external/article/436228/aria-automation-windows-vm-deployment-fa.html

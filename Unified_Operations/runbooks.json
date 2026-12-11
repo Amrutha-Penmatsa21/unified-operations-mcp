@@ -1,0 +1,26 @@
+{
+  "_note": "APPROVED AUTOMATED RUNBOOKS for the Task Executor Agent (MOCK / POC). Only actions listed here can ever be run, with the fixed target below - the AI only chooses WHICH runbook applies (or none). 'auto': true = may run without a human approval. Change only with the team's approval.",
+  "runbooks": [
+    {
+      "id": "RB-TOMCAT-RESTART",
+      "title": "Restart Apache Tomcat (IO POC middleware) and verify it is up",
+      "when": "Apache Tomcat is down or not reachable, so an IO order that deploys an application on Tomcat failed",
+      "match": {"error_codes": ["TCT503"], "keywords": ["tomcat"]},
+      "symptom": {"log_any": ["connection refused", "java.net.ConnectException"],
+                  "_note": "The order's logs must show one of these before the runbook may act (decision policy, checkpoint 2)"},
+      "approved_by": "IO POC team (mock approval)",
+      "auto": true,
+      "target": {"kind": "docker", "container": "tomcat", "host": "127.0.0.1", "port": 8080,
+                 "health_path": "/", "expect": "Apache Tomcat"},
+      "steps": [
+        "Check that Apache Tomcat is really down: port 8080 closed or no HTTP answer from Apache Tomcat",
+        "Restart the Tomcat container tomcat (start it if it is stopped)",
+        "Check every 5 s, for up to 90 s, that port 8080 is open and Apache Tomcat answers over HTTP",
+        "Write the result to the incident's work notes; resolve the incident ONLY if Tomcat is verified up"
+      ],
+      "verify_timeout_s": 90,
+      "resolve_on_success": true,
+      "close_code": "Solved (Permanently)"
+    }
+  ]
+}

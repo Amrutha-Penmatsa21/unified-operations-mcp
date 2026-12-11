@@ -1,0 +1,38 @@
+# Python environments
+.venv/
+.venvs/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*secrets*
+
+# Runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.log
+
+# Generated operational data
+mock/data/
+mcp_servers/servicenow_mcp/test_data/
+
+# Development backups
+*.before_*
+mcp_before_servicenow_*/
+mcp_test_archive/
+
+# Local Streamlit configuration
+.streamlit/secrets.toml
+
+# Local project exports
+PROJECT_ALL_CODES.txt
+PROJECT_FOLDER_TREE.txt
+PROJECT_FOLDER_TREE_UPDATED.txt
