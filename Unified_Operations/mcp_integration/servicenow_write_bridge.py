@@ -13,6 +13,7 @@ Supported:
     - Work-note verification
     - New -> In Progress transitions
     - State verification
+    - Verified incident resolution
 
 Safety:
     - Uses existing ServiceNow MCP server.
@@ -20,7 +21,6 @@ Safety:
     - Requires explicit confirmation.
     - Converts MCP failures into SnowError.
     - Does not create incidents.
-    - Does not resolve or close incidents.
 
 The existing SnowClient remains available as the
 default backend.
@@ -209,13 +209,51 @@ class ServiceNowMCPWriteClient(ServiceNowMCPClient):
 
     def resolve(self, sys_id, close_code, close_notes):
         """
-        Resolution is intentionally unavailable.
+        Resolve an eligible incident through the MCP server.
 
-        The MCP server must independently verify approved
-        remediation evidence before this can be enabled.
+        The existing TicketUpdater decides whether verified
+        remediation permits resolution. The MCP server applies
+        separate incident eligibility and write safeguards.
         """
 
-        raise SnowError(
-            "ServiceNow MCP resolution is not enabled. "
-            "A verified-remediation policy is required."
+        if not isinstance(close_code, str) or not close_code.strip():
+            raise SnowError("Close code cannot be empty.")
+
+        if not isinstance(close_notes, str) or not close_notes.strip():
+            raise SnowError("Close notes cannot be empty.")
+
+        before = self.get(sys_id)
+
+        if str(before.get("state") or "").strip().lower() in {
+            "resolved",
+            "closed",
+            "canceled",
+            "cancelled",
+        }:
+            raise SnowError("Resolved or closed incidents cannot be resolved again.")
+
+        result = self._call(
+            "resolve_incident",
+            {
+                "sys_id": sys_id,
+                "close_code": close_code,
+                "close_notes": close_notes,
+                "confirm": True,
+            },
         )
+
+        if not result.get("resolution_verified"):
+            raise SnowError("MCP resolution verification failed.")
+
+        record = self.get(sys_id)
+
+        if record.get("state") != "Resolved":
+            raise SnowError("ServiceNow did not persist the Resolved state.")
+
+        if str(record.get("close_code") or "").strip() != close_code.strip():
+            raise SnowError("ServiceNow did not persist the requested close code.")
+
+        if str(record.get("close_notes") or "").strip() != close_notes.strip():
+            raise SnowError("ServiceNow did not persist the requested close notes.")
+
+        return record

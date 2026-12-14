@@ -125,13 +125,34 @@ def set_in_progress(
 ) -> dict:
     """
     Change an incident from New to In Progress.
-
-    Resolution and closure are not supported.
     """
 
     return safe_call(
         adapter.set_in_progress,
         sys_id,
+        confirm
+    )
+
+
+@mcp.tool()
+def resolve_incident(
+    sys_id: str,
+    close_code: str,
+    close_notes: str,
+    confirm: bool = False
+) -> dict:
+    """
+    Resolve an eligible incident after verified remediation.
+
+    Resolution requires explicit confirmation and server-side
+    eligibility, write-mode, and read-after-write checks.
+    """
+
+    return safe_call(
+        adapter.resolve_incident,
+        sys_id,
+        close_code,
+        close_notes,
         confirm
     )
 

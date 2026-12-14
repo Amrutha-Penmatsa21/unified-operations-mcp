@@ -16,11 +16,11 @@ Supports two configurations:
 Safety:
 - Reuses the existing SnowClient.
 - Never creates incidents.
-- Never resolves or closes incidents.
+- Resolution is allowed only through verified, confirmed write operations.
 - Rejects historical and closed incidents.
 - Requires explicit confirmation for writes.
-- Verifies work notes and state changes.
-- Supports only New -> In Progress.
+- Verifies work notes, state changes, and resolution.
+- Supports New -> In Progress and verified resolution.
 """
 
 import os
@@ -576,5 +576,77 @@ def set_in_progress(
         "previous_state": "New",
         "current_state": after.get("state"),
         "state_verified": verified,
+        "update_performed": True,
+    }
+
+
+# ============================================================
+# INCIDENT RESOLUTION
+# ============================================================
+
+def resolve_incident(
+    sys_id,
+    close_code,
+    close_notes,
+    confirm=False
+):
+    """
+    Resolve an eligible incident after verified remediation.
+
+    Resolution follows the same server-side eligibility checks as
+    the existing work-note and state-transition operations.
+    """
+
+    require_mock()
+    require_test_incident(sys_id)
+
+    if not isinstance(close_code, str) or not close_code.strip():
+        raise ValueError("Close code cannot be empty.")
+
+    if not isinstance(close_notes, str) or not close_notes.strip():
+        raise ValueError("Close notes cannot be empty.")
+
+    before = get_client().get(sys_id)
+
+    require_editable(before)
+    require_demo_incident(before)
+
+    if not confirm:
+        return {
+            "success": True,
+            "dry_run": True,
+            "sys_id": sys_id,
+            "to_state": "Resolved",
+            "close_code": close_code,
+            "update_performed": False,
+        }
+
+    require_confirmed(confirm)
+    require_write_enabled()
+
+    get_client().resolve(
+        sys_id,
+        close_code.strip(),
+        close_notes.strip()
+    )
+
+    after = get_client().get(sys_id)
+
+    verified = (
+        after.get("state") == "Resolved"
+        and str(after.get("close_code") or "").strip()
+        == close_code.strip()
+        and str(after.get("close_notes") or "").strip()
+        == close_notes.strip()
+    )
+
+    return {
+        "success": verified,
+        "sys_id": sys_id,
+        "previous_state": before.get("state"),
+        "current_state": after.get("state"),
+        "close_code": after.get("close_code"),
+        "close_notes": after.get("close_notes"),
+        "resolution_verified": verified,
         "update_performed": True,
     }

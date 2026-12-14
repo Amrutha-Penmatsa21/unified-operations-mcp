@@ -19,8 +19,6 @@ USE_SERVICENOW_MCP_WRITE=false:
 
 USE_SERVICENOW_MCP_WRITE=true:
     ServiceNow MCP compatibility bridge.
-
-MCP resolution remains unavailable.
 """
 
 import json
@@ -309,27 +307,6 @@ class TicketUpdater(Agent):
                     "not resolved automatically "
                     "(an engineer confirms the incident "
                     "is for this error)"
-                ),
-                source="Decision policy",
-            )
-
-        # MCP resolution is not implemented.
-        # Keep the incident open for engineer review.
-        if (
-            isinstance(client, ServiceNowMCPWriteClient)
-            and may_resolve
-        ):
-
-            may_resolve = False
-
-            ctx.event(
-                self.id,
-                "route",
-                (
-                    "Verified remediation was reported, "
-                    "but ServiceNow MCP resolution is "
-                    "not enabled. The incident will "
-                    "remain open for engineer review."
                 ),
                 source="Decision policy",
             )

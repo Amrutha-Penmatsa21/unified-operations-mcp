@@ -9,13 +9,27 @@ Read-only operations only.
 
 import asyncio
 import traceback
+import sys
+from pathlib import Path
 
-from mcp_config import (
-    get_github_client,
-    get_splunk_client,
-    get_sop_client,
-    get_servicenow_client,
-)
+ROOT = Path(__file__).resolve().parents[2]
+OPERATIONS = ROOT / "Unified_Operations"
+sys.path.insert(0, str(OPERATIONS))
+
+try:
+    from .mcp_config import (
+        get_github_client,
+        get_splunk_client,
+        get_sop_client,
+        get_servicenow_client,
+    )
+except ImportError:
+    from mcp_config import (
+        get_github_client,
+        get_splunk_client,
+        get_sop_client,
+        get_servicenow_client,
+    )
 
 
 def banner(title):
@@ -134,7 +148,7 @@ async def test_servicenow():
         "get_incident",
         {
             "sys_id":
-                "mcp-test-phase5-001"
+                "mcp-test-001"
         }
     )
 

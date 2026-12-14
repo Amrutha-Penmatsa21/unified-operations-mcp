@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 OPERATIONS = ROOT / "Unified_Operations"
 
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(OPERATIONS))
 
 

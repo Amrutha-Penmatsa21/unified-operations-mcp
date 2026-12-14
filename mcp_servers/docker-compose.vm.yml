@@ -1,0 +1,15 @@
+services:
+  servicenow-test-api:
+    build:
+      context: ./servicenow_mcp
+      dockerfile: Dockerfile.test-api
+    ports:
+      - "8093:8093"
+    networks:
+      servicenow-mcp-net:
+        aliases:
+          - servicenow-test-api
+
+networks:
+  servicenow-mcp-net:
+    external: true
